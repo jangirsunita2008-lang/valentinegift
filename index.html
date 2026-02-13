@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine's Surprise 💌</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+  body { font-family: 'Arial', sans-serif; margin:0; padding:0; background: linear-gradient(160deg, #ffb6c1, #ff69b4); color: #fff; text-align:center; overflow-x:hidden; }
+  section { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:20px; }
+  h1 { font-size:28px; margin-bottom:20px; }
+  button { padding:15px 30px; font-size:18px; margin:10px; border:none; border-radius:10px; cursor:pointer; transition: all 0.3s ease; }
+  #yesBtn { background:#ff69b4; color:white; }
+  #noBtn { background:white; color:#ff69b4; position:relative; }
+  #nextBtn, #nextBtn2, #nextBtn3, #nextBtn4 { display:none; background:#ff1493; color:white; }
+
+  /* Mini game heart */
+  #heart { width:50px; position:absolute; cursor:pointer; display:none; }
+  #nextBtn4 {
+  display:inline-block;
+  position:relative; /* keeps it above confetti */
+  z-index: 1000;     /* very top layer */
+}
+
+
+  /* Confetti */
+  .confetti { position:fixed; width:10px; height:10px; border-radius:50%; top:-10px; animation:fall linear infinite; }
+  @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+
+  /* Secret questions */
+  button.option { margin:5px; padding:12px 25px; font-size:16px; border-radius:10px; border:none; cursor:pointer; }
+  .angry { margin-left:5px; }
+
+  /* Rewards */
+  button.reward, .backBtn { display:block; margin:15px auto; padding:12px 25px; font-size:18px; border-radius:10px; border:none; background:#ff69b4; color:white; cursor:pointer; }
+  a.callLink { font-size:20px; color:#ff1493; text-decoration:none; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section id="page1">
+  <h1>Do you want to be my Valentine? 💌</h1>
+  <button id="yesBtn">Yes 😍</button>
+  <button id="noBtn">No 😳</button>
+  <button id="nextBtn">Next ➡️</button>
+</section>
+
+<!-- PAGE 2: Mini-game -->
+<section id="page2" style="display:none; position:relative;">
+  <h1>Catch my Valentine Heart! ❤️</h1>
+  <img src="assets/heart.png" id="heart" />
+  <button id="nextBtn2">Next ➡️</button>
+</section>
+
+<!-- PAGE 3: Secret Questions -->
+<section id="page3" style="display:none;">
+  <h1>Answer My Secret Questions! 🤫</h1>
+  <div id="question-container">
+
+    <!-- Question 1 -->
+    <div class="question" data-correct="18 April">
+      <p>1) When did we start talking? 📅</p>
+      <button class="option">17 April</button>
+      <button class="option">18 April</button>
+      <button class="option">19 April</button>
+    </div>
+
+    <!-- Question 2 -->
+    <div class="question" data-correct="3 Dec">
+      <p>2) My Birthday? 🎂</p>
+      <button class="option">3 Dec</button>
+      <button class="option">4 Dec</button>
+      <button class="option">5 Feb</button>
+    </div>
+
+    <!-- Question 3 -->
+    <div class="question" data-correct="Haa, you!">
+      <p>3) My favorite snack? 🍕</p>
+      <button class="option">Pizza</button>
+      <button class="option">Chips</button>
+      <button class="option">Haa, you!</button>
+    </div>
+
+    <!-- Question 4 -->
+    <div class="question" data-correct="Haa, you!">
+      <p>4) My favorite sweet? 🍫</p>
+      <button class="option">Chocolate</button>
+      <button class="option">Ladoo</button>
+      <button class="option">Haa, you!</button>
+    </div>
+
+  </div>
+  <button id="nextBtn3">Next ➡️</button>
+</section>
+
+<!-- PAGE 4: Love Note + Confetti -->
+<section id="page4" style="display:none;">
+  <h1>Even if you clicked NO… I still love you ❤️</h1>
+  <p style="font-size:18px; margin:20px;">You make me smile every day, and I’m so lucky to have you! 💖</p>
+  <button id="nextBtn4">Next ➡️</button>
+</section>
+
+<!-- PAGE 5: Rewards -->
+<section id="page5" style="display:none;">
+  <h1>Fun Rewards! 🎁</h1>
+  <div class="coupon">
+    <button class="reward" data-target="note">Handmade Note ✍️</button>
+    <button class="reward" data-target="hug">Virtual Hug 🤗</button>
+    <button class="reward" data-target="call">Call 📞</button>
+  </div>
+</section>
+
+<!-- Reward Pages -->
+<section id="note" style="display:none; text-align:center; padding:20px;">
+  <h2>Your Special Note 💌</h2>
+  <img src="assets/handmade_note.jpeg" style="width:80%; border-radius:15px;" alt="Handmade Note">
+  <button class="backBtn">Back to Rewards</button>
+</section>
+
+<section id="hug" style="display:none; text-align:center; padding:20px;">
+  <h2>Virtual Hug 🤗</h2>
+  <img src="assets/hug.jpeg" style="width:80%; border-radius:15px;" alt="Virtual Hug">
+  <button class="backBtn">Back to Rewards</button>
+</section>
+
+<section id="call" style="display:none; text-align:center; padding:20px;">
+  <h2>Your GF is waiting for you! ❤️</h2>
+  <a href="tel:+918741023750" class="callLink">Call Me 📞</a>
+  <button class="backBtn">Back to Rewards</button>
+</section>
+
+<script>
+/* PAGE 1 */
+const noBtn = document.getElementById('noBtn');
+const nextBtn = document.getElementById('nextBtn');
+let attempts = 0;
+
+noBtn.addEventListener('mouseenter', () => {
+  const x = Math.random() * 70;
+  const y = Math.random() * 70;
+  noBtn.style.position = 'absolute';
+  noBtn.style.left = x + '%';
+  noBtn.style.top = y + '%';
+  attempts++;
+  if (attempts > 4) alert("Haha, I knew you would say YES! 😜");
+});
+document.getElementById('yesBtn').addEventListener('click', () => { nextBtn.style.display='inline-block'; });
+nextBtn.addEventListener('click', () => {
+  document.getElementById('page1').style.display='none';
+  document.getElementById('page2').style.display='flex';
+  heart.style.display='block';
+  moveHeart();
+});
+
+/* PAGE 2: Mini-game heart */
+const heart = document.getElementById('heart');
+const nextBtn2 = document.getElementById('nextBtn2');
+function moveHeart(){
+  const x = Math.random() * (window.innerWidth - 60);
+  const y = Math.random() * (window.innerHeight - 60);
+  heart.style.left = x+'px';
+  heart.style.top = y+'px';
+}
+heart.addEventListener('click', ()=>{
+  alert("You caught my heart! ❤️");
+  nextBtn2.style.display='inline-block';
+});
+nextBtn2.addEventListener('click', ()=>{
+  document.getElementById('page2').style.display='none';
+  document.getElementById('page3').style.display='flex';
+});
+
+/* PAGE 3: Secret Questions */
+const questions = document.querySelectorAll('.question');
+const nextBtn3 = document.getElementById('nextBtn3');
+let currentQuestion = 0;
+questions.forEach((q,i)=>{ if(i!==0) q.style.display='none'; });
+questions.forEach(q=>{
+  const options = q.querySelectorAll('.option');
+  options.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(btn.textContent === q.dataset.correct){
+        q.style.display='none';
+        currentQuestion++;
+        if(currentQuestion<questions.length) questions[currentQuestion].style.display='block';
+        else nextBtn3.style.display='inline-block';
+      } else {
+        if(!btn.querySelector('.angry')){
+          const angry = document.createElement('span');
+          angry.classList.add('angry'); angry.textContent=' 😡';
+          btn.appendChild(angry);
+        }
+      }
+    });
+  });
+});
+nextBtn3.addEventListener('click', ()=>{
+  document.getElementById('page3').style.display='none';
+  document.getElementById('page4').style.display='flex';
+  createConfetti(100);
+});
+
+/* PAGE 4: Confetti + Next */
+const nextBtn4 = document.getElementById('nextBtn4');
+function createConfetti(num){
+  for(let i=0;i<num;i++){
+    let c = document.createElement('div');
+    c.classList.add('confetti');
+    c.style.left = Math.random()*window.innerWidth+'px';
+    c.style.background = ['#fff','#ff0','#ff69b4','#ff1493'][Math.floor(Math.random()*4)];
+    c.style.animationDuration = (2+Math.random()*3)+'s';
+    document.body.appendChild(c);
+  }
+}
+nextBtn4.addEventListener('click', ()=>{
+  document.getElementById('page4').style.display='none';
+  document.getElementById('page5').style.display='flex';
+});
+nextBtn4.addEventListener('click', ()=>{
+  document.getElementById('page4').style.display='none'; // hide page 4
+  document.getElementById('page5').style.display='flex'; // show rewards page
+});
+
+
+/* PAGE 5: Rewards */
+const rewardBtns = document.querySelectorAll('.reward');
+const backBtns = document.querySelectorAll('.backBtn');
+rewardBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.getElementById('page5').style.display='none';
+    const target = btn.dataset.target;
+    document.getElementById(target).style.display='block';
+  });
+});
+backBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    btn.parentElement.style.display='none';
+    document.getElementById('page5').style.display='flex';
+  });
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+  .then(() => console.log('Service Worker Registered'));
+}
+</script>
+
+
+</body>
+</html>
